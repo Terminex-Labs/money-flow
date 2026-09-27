@@ -16,6 +16,7 @@ builder.Services
     .AddAuthorization()
     .UseMediatR()
     .UseRepository()
+    .UseDomainService()
     .UsePostgres(configuration)
     .UseDapper(configuration);
 

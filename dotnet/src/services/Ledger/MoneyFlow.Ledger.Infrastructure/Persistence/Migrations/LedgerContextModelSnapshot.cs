@@ -58,6 +58,92 @@ namespace MoneyFlow.Ledger.Infrastructure.Persistence.Migrations
 
                     b.ToTable("accounts", (string)null);
                 });
+
+            modelBuilder.Entity("MoneyFlow.Ledger.Domain.Models.Transaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric")
+                        .HasColumnName("amount");
+
+                    b.Property<DateOnly>("CreateAt")
+                        .HasColumnType("date")
+                        .HasColumnName("create_at");
+
+                    b.Property<Guid>("TypeTransactionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("type_transaction_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.ToTable("transactions", (string)null);
+                });
+
+            modelBuilder.Entity("MoneyFlow.Ledger.Domain.Models.TransactionItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("numeric")
+                        .HasColumnName("price");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<Guid>("TransactionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("transaction_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TransactionId");
+
+                    b.ToTable("transaction_items", (string)null);
+                });
+
+            modelBuilder.Entity("MoneyFlow.Ledger.Domain.Models.Transaction", b =>
+                {
+                    b.HasOne("MoneyFlow.Ledger.Domain.Models.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MoneyFlow.Ledger.Domain.Models.TransactionItem", b =>
+                {
+                    b.HasOne("MoneyFlow.Ledger.Domain.Models.Transaction", null)
+                        .WithMany("TransactionItems")
+                        .HasForeignKey("TransactionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MoneyFlow.Ledger.Domain.Models.Transaction", b =>
+                {
+                    b.Navigation("TransactionItems");
+                });
 #pragma warning restore 612, 618
         }
     }

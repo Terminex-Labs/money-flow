@@ -1,10 +1,12 @@
 using Shared.Kernel.Errors;
+using Terminex.Common.Guard;
 using Terminex.Common.Results;
 using Shared.Kernel.Primitives;
 using Shared.Kernel.Exceptions;
 using Shared.Kernel.ValueObjects;
+using MoneyFlow.Ledger.Domain.Enums;
 using MoneyFlow.Ledger.Domain.ValueObjects.Accounts;
-using Terminex.Common.Guard;
+using MoneyFlow.Ledger.Domain.ValueObjects.Transactions;
 
 namespace MoneyFlow.Ledger.Domain.Models
 {
@@ -52,11 +54,33 @@ namespace MoneyFlow.Ledger.Domain.Models
             CurrencyId = currencyId;
         }
 
-        public void UpdateBalance(Money balance)
+        /// <summary>
+        /// Увеличить баланс
+        /// </summary>
+        /// <param name="amount"></param>
+        public void IncreaseBalance(Amount amount)
         {
             Guard.Against.That(!IsActive, () => new DomainException(Error.New(AppErrors.IncorrectOperation, "Невозможно обновить не активный счет!")));
 
-            Balance = balance;
+            decimal newBalance = Balance + amount.Value;
+
+            Balance = Money.Create(newBalance);
+        }
+
+        /// <summary>
+        /// 
+        /// Уменьшить баланс
+        /// </summary>
+        /// <param name="amount"></param>
+        public void ReduceBalance(Amount amount)
+        {
+            Guard.Against.That(!IsActive, () => new DomainException(Error.New(AppErrors.IncorrectOperation, "Невозможно обновить не активный счет!")));
+
+            decimal newBalance = Balance - amount.Value;
+
+            Guard.Against.That(newBalance < 0 && TypeAccountId != TypeAccountEnum.Credit.Value, () => new DomainException(Error.New(AppErrors.IncorrectOperation, "Невозможно произвести транзакцию при которой баланс становится меньше нуля!")));
+
+            Balance = Money.Create(newBalance);
         }
 
         public void UpdateIsActive(bool isActive)

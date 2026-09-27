@@ -11,5 +11,6 @@ namespace Shared.Kernel.Errors
         public static readonly ErrorCode SessionExpired = ErrorCode.Custom(nameof(SessionExpired), 10005);
         public static readonly ErrorCode IncorrectValue = ErrorCode.Custom(nameof(IncorrectValue), 10006);
         public static readonly ErrorCode IncorrectOperation = ErrorCode.Custom(nameof(IncorrectOperation), 10007);
+        public static readonly ErrorCode PriceZero = ErrorCode.Custom(nameof(PriceZero), 10008);
     }
 }
