@@ -1,7 +1,6 @@
 using MediatR;
 using Terminex.Common.Results;
 using Shared.Kernel.ValueObjects;
-using MoneyFlow.Ledger.Domain.Enums;
 using MoneyFlow.Ledger.Domain.Models;
 using MoneyFlow.Ledger.Domain.Abstractions.Services;
 using MoneyFlow.Ledger.Domain.ValueObjects.Accounts;
@@ -13,44 +12,38 @@ using MoneyFlow.Ledger.Application.Abstractions.Repositories.Transactions;
 
 namespace MoneyFlow.Ledger.Application.Features.Transactions.Commands.CreateTransfer
 {
-    public sealed class CreateTransferTransactionHandler
+    public sealed class CreateTransactionTransferHandler
     (
         ITransactionRepository transactionRepository,
         IAccountRepository accountRepository,
         ITransferAccountService transferAccountService,
         IUnitOfWork unitOfWork
-    ) : IRequestHandler<CreateTransferTransactionCommand, Result<CreatedTransferTransactionResponse>>
+    ) : IRequestHandler<CreateTransactionTransferCommand, Result<CreatedTransactionResponse>>
     {
-        public async Task<Result<CreatedTransferTransactionResponse>> Handle(CreateTransferTransactionCommand request, CancellationToken cancellationToken)
+        public async Task<Result<CreatedTransactionResponse>> Handle(CreateTransactionTransferCommand request, CancellationToken cancellationToken)
         {
             var maybeAccountFrom = await accountRepository.GetByAsync(account => account.Id == request.FromAccountId);
             var maybeAccountTo = await accountRepository.GetByAsync(account => account.Id == request.ToAccountId);
 
-            if (maybeAccountFrom.IsNone && maybeAccountTo.IsNone)
+            if (maybeAccountFrom.IsNone || maybeAccountTo.IsNone)
                 return Error.NotFound("Один из счетов не найден!");
 
             transferAccountService.Transfer(maybeAccountFrom.Value, maybeAccountTo.Value, request.Amount);
 
-            var transactionExpense = Transaction.Create
+            var transaction = TransactionTransfer.Create
             (
-                TypeTransactionId.Create(TypeTransactionEnum.Expense.Value),
+                UserId.Create(request.UserId),
                 AccountId.Create(request.FromAccountId),
-                Amount.Create(request.Amount),
-                request.CreateAt
-            );
-
-            var transactionIncome = Transaction.Create
-            (
-                TypeTransactionId.Create(TypeTransactionEnum.Income.Value),
                 AccountId.Create(request.ToAccountId),
                 Amount.Create(request.Amount),
-                request.CreateAt
+                request.CreateAt,
+                string.IsNullOrWhiteSpace(request.Comment) ? null : Comment.Create(request.Comment)
             );
 
-            await transactionRepository.AddRangeAsync(cancellationToken, transactionExpense, transactionIncome);
+            await transactionRepository.AddAsync(transaction, cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return new CreatedTransferTransactionResponse(transactionExpense.Id, transactionIncome.Id);
+            return new CreatedTransactionResponse(transaction.Id);
         }
     }
 }

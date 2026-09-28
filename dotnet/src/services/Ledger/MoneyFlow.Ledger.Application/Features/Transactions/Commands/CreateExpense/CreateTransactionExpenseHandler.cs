@@ -2,38 +2,39 @@ using MediatR;
 using Terminex.Common.Results;
 using Shared.Kernel.ValueObjects;
 using MoneyFlow.Ledger.Domain.Models;
-using Shared.Ledger.Contracts.Transactions.Response;
 using MoneyFlow.Ledger.Domain.ValueObjects.Accounts;
+using Shared.Ledger.Contracts.Transactions.Response;
 using MoneyFlow.Ledger.Domain.ValueObjects.Transactions;
 using MoneyFlow.Ledger.Application.Abstractions.UnitOfWork;
 using MoneyFlow.Ledger.Domain.ValueObjects.TransactionItems;
 using MoneyFlow.Ledger.Application.Abstractions.Repositories.Accounts;
 using MoneyFlow.Ledger.Application.Abstractions.Repositories.Transactions;
 
-namespace MoneyFlow.Ledger.Application.Features.Transactions.Commands.CreateIncome
+namespace MoneyFlow.Ledger.Application.Features.Transactions.Commands.CreateExpense
 {
-    public sealed class CreateIncomeTransactionHandler
+    public sealed class CreateTransactionExpenseHandler
     (
         ITransactionRepository transactionRepository,
         IAccountRepository accountRepository,
         IUnitOfWork unitOfWork
-    ) : IRequestHandler<CreateIncomeTransactionCommand, Result<CreatedTransactionResponse>>
+    ) : IRequestHandler<CreateTransactionExpenseCommand, Result<CreatedTransactionResponse>>
     {
-        public async Task<Result<CreatedTransactionResponse>> Handle(CreateIncomeTransactionCommand request, CancellationToken cancellationToken)
+        public async Task<Result<CreatedTransactionResponse>> Handle(CreateTransactionExpenseCommand request, CancellationToken cancellationToken)
         {
             var maybeAccount = await accountRepository.GetByAsync(account => account.Id == request.AccountId);
 
             if (maybeAccount.IsNone)
                 return Error.NotFound("Счет не найден!");
 
-            maybeAccount.Value.IncreaseBalance(Amount.Create(request.Amount));
+            maybeAccount.Value.ReduceBalance(Amount.Create(request.Amount));
 
-            var transaction = Transaction.Create
+            var transaction = TransactionExpense.Create
             (
-                TypeTransactionId.Create(request.TypeTransactionId),
+                UserId.Create(request.UserId),
                 AccountId.Create(request.AccountId),
                 Amount.Create(request.Amount),
-                request.CreateAt
+                request.CreateAt,
+                string.IsNullOrWhiteSpace(request.Comment) ? null : Comment.Create(request.Comment)
             );
 
             foreach (var item in request.Items)

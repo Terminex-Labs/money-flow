@@ -1,7 +1,7 @@
 using Shared.Kernel.ValueObjects;
 using Microsoft.EntityFrameworkCore;
+using MoneyFlow.Ledger.Domain.Enums;
 using MoneyFlow.Ledger.Domain.Models;
-using MoneyFlow.Ledger.Domain.ValueObjects.Accounts;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MoneyFlow.Ledger.Domain.ValueObjects.Transactions;
 
@@ -27,9 +27,10 @@ namespace MoneyFlow.Ledger.Infrastructure.Persistence.Configurations
                 .HasColumnName("type_transaction_id")
                 .HasConversion(inDB => inDB.Value, outDB => TypeTransactionId.Create(outDB));
 
-            builder.Property(x => x.AccountId)
-                .HasColumnName("account_id")
-                .HasConversion(inDB => inDB.Value, outDB => AccountId.Create(outDB));
+            builder.HasDiscriminator<Guid>("transaction_type")
+                .HasValue<TransactionIncome>(TypeTransactionEnum.Income.Value)
+                .HasValue<TransactionExpense>(TypeTransactionEnum.Expense.Value)
+                .HasValue<TransactionTransfer>(TypeTransactionEnum.Transfer.Value);
 
             builder.Property(x => x.Amount)
                 .HasColumnName("amount")
@@ -38,7 +39,14 @@ namespace MoneyFlow.Ledger.Infrastructure.Persistence.Configurations
             builder.Property(x => x.CreateAt)
                 .HasColumnName("create_at");
 
-            builder.HasOne<Account>().WithMany().HasForeignKey(transaction => transaction.AccountId);
+            builder.Property(x => x.Comment)
+                .HasColumnName("comment")
+                .IsRequired(false)
+                .HasConversion
+                (
+                    inDB => inDB.HasValue ? inDB.Value.Value : null, 
+                    outDB => string.IsNullOrWhiteSpace(outDB) ? null : Comment.Create(outDB)
+                );
 
             builder.HasMany(transaction => transaction.TransactionItems)
                 .WithOne()

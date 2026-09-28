@@ -65,13 +65,13 @@ namespace MoneyFlow.Ledger.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("account_id");
-
                     b.Property<decimal>("Amount")
                         .HasColumnType("numeric")
                         .HasColumnName("amount");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("text")
+                        .HasColumnName("comment");
 
                     b.Property<DateOnly>("CreateAt")
                         .HasColumnType("date")
@@ -85,11 +85,16 @@ namespace MoneyFlow.Ledger.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
 
+                    b.Property<Guid>("transaction_type")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("AccountId");
-
                     b.ToTable("transactions", (string)null);
+
+                    b.HasDiscriminator<Guid>("transaction_type");
+
+                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("MoneyFlow.Ledger.Domain.Models.TransactionItem", b =>
@@ -122,13 +127,51 @@ namespace MoneyFlow.Ledger.Infrastructure.Persistence.Migrations
                     b.ToTable("transaction_items", (string)null);
                 });
 
-            modelBuilder.Entity("MoneyFlow.Ledger.Domain.Models.Transaction", b =>
+            modelBuilder.Entity("MoneyFlow.Ledger.Domain.Models.TransactionExpense", b =>
                 {
-                    b.HasOne("MoneyFlow.Ledger.Domain.Models.Account", null)
-                        .WithMany()
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.HasBaseType("MoneyFlow.Ledger.Domain.Models.Transaction");
+
+                    b.Property<Guid?>("AccountId")
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasDiscriminator().HasValue(new Guid("01a0ddf4-7563-7243-85b1-ed8818db1864"));
+                });
+
+            modelBuilder.Entity("MoneyFlow.Ledger.Domain.Models.TransactionIncome", b =>
+                {
+                    b.HasBaseType("MoneyFlow.Ledger.Domain.Models.Transaction");
+
+                    b.Property<Guid?>("AccountId")
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasDiscriminator().HasValue(new Guid("01a0ddf4-303a-7992-9a44-2906472461f8"));
+                });
+
+            modelBuilder.Entity("MoneyFlow.Ledger.Domain.Models.TransactionTransfer", b =>
+                {
+                    b.HasBaseType("MoneyFlow.Ledger.Domain.Models.Transaction");
+
+                    b.Property<Guid?>("FromAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("from_account_id");
+
+                    b.Property<Guid?>("ToAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("to_account_id");
+
+                    b.HasIndex("FromAccountId");
+
+                    b.HasIndex("ToAccountId");
+
+                    b.HasDiscriminator().HasValue(new Guid("01a0ddf4-dbaf-7222-a60b-1195b7c8c336"));
                 });
 
             modelBuilder.Entity("MoneyFlow.Ledger.Domain.Models.TransactionItem", b =>
@@ -138,6 +181,35 @@ namespace MoneyFlow.Ledger.Infrastructure.Persistence.Migrations
                         .HasForeignKey("TransactionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("MoneyFlow.Ledger.Domain.Models.TransactionExpense", b =>
+                {
+                    b.HasOne("MoneyFlow.Ledger.Domain.Models.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("MoneyFlow.Ledger.Domain.Models.TransactionIncome", b =>
+                {
+                    b.HasOne("MoneyFlow.Ledger.Domain.Models.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("MoneyFlow.Ledger.Domain.Models.TransactionTransfer", b =>
+                {
+                    b.HasOne("MoneyFlow.Ledger.Domain.Models.Account", null)
+                        .WithMany()
+                        .HasForeignKey("FromAccountId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("MoneyFlow.Ledger.Domain.Models.Account", null)
+                        .WithMany()
+                        .HasForeignKey("ToAccountId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("MoneyFlow.Ledger.Domain.Models.Transaction", b =>
