@@ -75,37 +75,94 @@ namespace MoneyFlow.Bff.Features.Transaction
                 );
             }).RequireAuthorization();
 
-            // app.MapGet(_url, async 
-            //     (
-            //         [FromServices] IAccountClient accountClient, 
-            //         [FromServices] ICurrencyClient currencyClient,
-            //         [FromServices] ITypeAccountClient typeAccountClient,
-            //         [FromServices] ITypeTransactionClient typeTransactionClient,
-            //         [FromServices] ITransactionClient transactionClient,
-            //         [FromServices] ILogger<Program> logger,
-            //         CancellationToken ct = default
-            //     ) =>
-            // {
-            //     // 1. Получаем все данные
-            //     var resultAccount = await accountClient.GetAllAsync(ct);
-            //     var resultCurrency = await currencyClient.GetAllAsync(ct);
-            //     var resultTypeAccount = await typeAccountClient.GetAllAsync(ct);
-            //     var resultTypeTransaction = await typeTransactionClient.GetAllAsync(ct);
-            //     var resultTransaction = await transactionClient.GetAllAsync(ct);
+            app.MapGet(_url, async 
+                (
+                    [FromServices] IAccountClient accountClient, 
+                    [FromServices] ICurrencyClient currencyClient,
+                    [FromServices] ITypeAccountClient typeAccountClient,
+                    [FromServices] ITypeTransactionClient typeTransactionClient,
+                    [FromServices] ITransactionClient transactionClient,
+                    [FromServices] ILogger<Program> logger,
+                    CancellationToken ct = default
+                ) =>
+            {
+                // 1. Получаем все данные
+                var resultAccount = await accountClient.GetAllAsync(ct);
+                var resultCurrency = await currencyClient.GetAllAsync(ct);
+                var resultTypeAccount = await typeAccountClient.GetAllAsync(ct);
+                var resultTypeTransaction = await typeTransactionClient.GetAllAsync(ct);
+                var resultTransaction = await transactionClient.GetAllAsync(ct);
 
-            //     // 2. Проверяем, что все запросы успешны
-            //     if (!resultAccount.IsSuccess || !resultCurrency.IsSuccess || 
-            //         !resultTypeAccount.IsSuccess || !resultTypeTransaction.IsSuccess || 
-            //         !resultTransaction.IsSuccess)
-            //     {
-            //         logger.LogError("Ошибка при получении данных в TransactionEndpoints. Account: {AccountError}, Currency: {CurrencyError}, TypeAccount: {TypeAccountError}, TypeTransaction: {TypeTransactionError}, Transaction: {TransactionError}",
-            //             resultAccount.StringMessage, resultCurrency.StringMessage, 
-            //             resultTypeAccount.StringMessage, resultTypeTransaction.StringMessage, 
-            //             resultTransaction.StringMessage);
+                if (resultAccount.IsFailure || resultCurrency.IsFailure || 
+                    resultTypeAccount.IsFailure || resultTypeTransaction.IsFailure || 
+                    resultTransaction.IsFailure)
+                {
+                    logger.LogError("Ошибка при получении данных в TransactionEndpoints. Account: {AccountError}, Currency: {CurrencyError}, TypeAccount: {TypeAccountError}, TypeTransaction: {TypeTransactionError}, Transaction: {TransactionError}",
+                        resultAccount.StringMessage, resultCurrency.StringMessage, 
+                        resultTypeAccount.StringMessage, resultTypeTransaction.StringMessage, 
+                        resultTransaction.StringMessage);
                     
-            //         return Results.Problem("Ошибка при получении данных");
-            //     }
-            // }).RequireAuthorization();
+                    return Results.Problem("Ошибка при получении данных");
+                }
+
+                var accounts = resultAccount.Value;
+                var currencies = resultCurrency.Value;
+                var typeAccounts = resultTypeAccount.Value;
+                var typeTransactions = resultTypeTransaction.Value;
+                var transactions = resultTransaction.Value;
+
+                Models.AccountResponse? MapAccount(string? accountId)
+                {
+                    if (string.IsNullOrWhiteSpace(accountId)) return null;
+                    
+                    var acc = accounts.FirstOrDefault(a => a.Id.ToString() == accountId);
+                    if (acc == null) return null;
+
+                    var typeAcc = typeAccounts.FirstOrDefault(t => t.Id == acc.TypeAccountId);
+                    var curr = currencies.FirstOrDefault(c => c.Id == acc.CurrencyId);
+
+                    return new Models.AccountResponse(
+                        acc.Id.ToString(),
+                        acc.Name,
+                        typeAcc == null ? null : new Models.AccountTypeResponse(typeAcc.Id.ToString(), typeAcc.Name),
+                        curr == null ? null : new Models.CurrencyResponse(curr.Id.ToString(), curr.ShortName, curr.Unicode, curr.FullName),
+                        acc.Balance,
+                        acc.IsActive
+                    );
+                }
+
+                var response = transactions.Select(t =>
+                {
+                    var typeInfo = typeTransactions.FirstOrDefault(tt => tt.Id.ToString() == t.TypeTransactionId);
+                    var typeDto = new Models.TransactionTypeREsponse(typeInfo!.Id.ToString(), typeInfo.Name);
+
+                    // var items = t.Items.Select(i => new Models.TransactionItemDto(i.Id, i.Name, i.Price, i.Quantity)).ToList();
+
+                    Models.ExpenseDataResponse? expenseData = t.TransactionType == "Expense" 
+                        ? new Models.ExpenseDataResponse(t.Id, MapAccount(t.AccountId), t.Amount) : null;
+                        
+                    Models.IncomeDataResponse? incomeData = t.TransactionType == "Income" 
+                        ? new Models.IncomeDataResponse(t.Id, MapAccount(t.AccountId), t.Amount) : null;
+                        
+                    Models.TransferDataResponse? transferData = t.TransactionType == "Transfer" 
+                        ? new Models.TransferDataResponse(t.Id, MapAccount(t.FromAccountId), MapAccount(t.ToAccountId), t.Amount) : null;
+
+                    return new Models.TransactionResponse(
+                        t.Id,
+                        t.TransactionType,
+                        typeDto,
+                        t.CreateAt,
+                        t.Comment,
+                        [],
+                        // items,
+                        expenseData,
+                        incomeData,
+                        transferData
+                    );
+                }).ToList();
+
+                return Results.Ok(response);
+            }).RequireAuthorization();
         }
     }
 }

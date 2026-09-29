@@ -37,7 +37,7 @@ namespace MoneyFlow.Bff.Extensions
             string ledger = "LedgerService";
             services.AddHttpClient(ledger, client => client.BaseAddress = new Uri(ledgerUri)).AddHttpMessageHandler<AccessTokenHandler>();
             services.AddHttpClient<IAccountClient, AccountClient>(ledger);
-            services.AddHttpClient<ITransactionClient, TransactionClient>();
+            services.AddHttpClient<ITransactionClient, TransactionClient>(ledger);
 
             return services;
         }
