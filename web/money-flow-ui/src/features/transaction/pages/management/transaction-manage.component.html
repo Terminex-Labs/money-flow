@@ -1,26 +1,25 @@
 <div class="main">
     <div class="transactions__header">
         <h2 class="transactions__title">История транзакций</h2>
-        <button class="btn btn--add">+ Новая транзакция</button>
-        <!-- (click)="onCreateTransaction()" -->
+        <button class="btn btn--add" (click)="onCreateTransaction()">+ Новая транзакция</button>
     </div>
 
     <div class="datagrid">
         <!-- Заголовок таблицы -->
         <div class="datagrid__header">
-            <div class="datagrid__col datagrid__col--date">Date</div>
-            <div class="datagrid__col datagrid__col--type">Type</div>
-            <div class="datagrid__col datagrid__col--description">Description</div>
-            <div class="datagrid__col datagrid__col--amount">Amount</div>
+            <div class="datagrid__col datagrid__col--date">DATE</div>
+            <div class="datagrid__col datagrid__col--type">TYPE</div>
+            <div class="datagrid__col datagrid__col--description">DESCRIPTION</div>
+            <div class="datagrid__col datagrid__col--amount">AMOUNT</div>
             <div class="datagrid__col datagrid__col--action"></div>
         </div>
 
         <!-- Тело таблицы -->
         <div class="datagrid__body">
             @for (transaction of transactions(); track transaction.id) {
-                <div class="datagrid__row">
-                    <!-- (click)="selectedTransaction.set(transaction)" -->
-                    <!-- [class.datagrid__row--selected]="selectedTransaction()?.id == transaction.id" -->
+                <div class="datagrid__row" 
+                     (click)="selectedTransaction.set(transaction)"
+                     [class.datagrid__row--selected]="selectedTransaction()?.id === transaction.id">
                     
                     <!-- Date -->
                     <div class="datagrid__col datagrid__col--date">
@@ -34,13 +33,26 @@
                               [class.type-badge--income]="transaction.transactionType === 'Income'"
                               [class.type-badge--transfer]="transaction.transactionType === 'Transfer'">
                             @if (transaction.transactionType === 'Expense') {
-                                <svg class="type-badge__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 17 5 5 5-5"/><path d="m7 12 5 5 5-5"/><path d="M12 22V7"/></svg>
+                                <svg class="type-badge__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m7 17 5 5 5-5"/>
+                                    <path d="m7 12 5 5 5-5"/>
+                                    <path d="M12 22V7"/>
+                                </svg>
                                 Expense
                             } @else if (transaction.transactionType === 'Income') {
-                                <svg class="type-badge__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 7-5-5-5 5"/><path d="m17 12-5-5-5 5"/><path d="M12 2v15"/></svg>
+                                <svg class="type-badge__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m17 7-5-5-5 5"/>
+                                    <path d="m17 12-5-5-5 5"/>
+                                    <path d="M12 2v15"/>
+                                </svg>
                                 Income
                             } @else {
-                                <svg class="type-badge__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
+                                <svg class="type-badge__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M8 3 4 7l4 4"/>
+                                    <path d="M4 7h16"/>
+                                    <path d="m16 21 4-4-4-4"/>
+                                    <path d="M20 17H4"/>
+                                </svg>
                                 Transfer
                             }
                         </span>
@@ -49,23 +61,50 @@
                     <!-- Description -->
                     <div class="datagrid__col datagrid__col--description">
                         <div class="description__main">
+                            <!-- Для Transfer показываем счета -->
                             @if (transaction.transactionType === 'Transfer' && transaction.transfer) {
                                 <span class="description__text">
-                                    {{ transaction.transfer.fromAccount?.name }} → {{ transaction.transfer.toAccount?.name }}
-                                </span>
-                            } @else if (transaction.transactionType === 'Expense' && transaction.expense) {
-                                <span class="description__text">
-                                    {{ transaction.expense.account?.name }} • {{ transaction.typeInfo?.name || 'Покупка' }}
-                                </span>
-                            } @else if (transaction.transactionType === 'Income' && transaction.income) {
-                                <span class="description__text">
-                                    {{ transaction.income.account?.name }} • {{ transaction.typeInfo?.name || 'Доход' }}
+                                    @if (transaction.transfer.fromAccount && transaction.transfer.toAccount) {
+                                        {{ transaction.transfer.fromAccount.name }} → {{ transaction.transfer.toAccount.name }}
+                                    } @else {
+                                        Перевод между счетами
+                                    }
                                 </span>
                             }
+                            <!-- Для Expense показываем счет и категорию -->
+                            @else if (transaction.transactionType === 'Expense') {
+                                <span class="description__text">
+                                    @if (transaction.expense?.account) {
+                                        {{ transaction.expense?.account?.name }}
+                                    } @else {
+                                        Счет
+                                    }
+                                    @if (transaction.typeInfo?.name) {
+                                        • {{ transaction.typeInfo?.name }}
+                                    }
+                                </span>
+                            }
+                            <!-- Для Income показываем счет и категорию -->
+                            @else if (transaction.transactionType === 'Income') {
+                                <span class="description__text">
+                                    @if (transaction.income?.account) {
+                                        {{ transaction.income?.account?.name }}
+                                    } @else {
+                                        Счет
+                                    }
+                                    @if (transaction.typeInfo?.name) {
+                                        • {{ transaction.typeInfo?.name }}
+                                    }
+                                </span>
+                            }
+                            
+                            <!-- Комментарий -->
                             @if (transaction.comment) {
-                                <span class="description__comment">{{ transaction.comment }}</span>
+                                <span class="description__comment"> — {{ transaction.comment }}</span>
                             }
                         </div>
+                        
+                        <!-- Товары (если есть) -->
                         @if (transaction.items && transaction.items.length > 0) {
                             <div class="description__items">
                                 {{ transaction.items.length }} {{ getItemsLabel(transaction.items.length) }}
@@ -78,7 +117,7 @@
                         <span class="amount" 
                               [class.amount--negative]="getAmount(transaction) < 0"
                               [class.amount--positive]="getAmount(transaction) > 0">
-                            {{ getAmount(transaction) }} {{ getCurrencySymbol(transaction) }}
+                            {{ formatAmount(getAmount(transaction)) }} {{ getCurrencySymbol(transaction) }}
                         </span>
                     </div>
 
@@ -86,13 +125,24 @@
                     <div class="datagrid__col datagrid__col--action">
                         <div class="main__topbar">
                             <div class="main__topbar__menu">
-                                <!-- (click)="onEditBtn(transaction); $event.stopPropagation()" -->
-                                <button class="btn btn--icon btn-action" title="Редактировать">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil preview-icon"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+                                <button class="btn btn--icon btn-action" 
+                                        (click)="onEditBtn(transaction); $event.stopPropagation()" 
+                                        title="Редактировать">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil preview-icon">
+                                        <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>
+                                        <path d="m15 5 4 4"/>
+                                    </svg>
                                 </button>
-                                <!-- (click)="onDeleteBtn(transaction); $event.stopPropagation()" -->
-                                <button class="btn btn--icon btn-action" title="Удалить">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash preview-icon"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                <button class="btn btn--icon btn-action" 
+                                        (click)="onDeleteBtn(transaction); $event.stopPropagation()" 
+                                        title="Удалить">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash preview-icon">
+                                        <path d="M10 11v6"/>
+                                        <path d="M14 11v6"/>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                                        <path d="M3 6h18"/>
+                                        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                    </svg>
                                 </button>
                             </div>
                         </div>
@@ -100,7 +150,7 @@
                 </div>
             } @empty {
                 <div class="datagrid__empty">
-                    <p>Нет транзакций</p>
+                    <p>Нет доступных транзакций</p>
                 </div>
             }
         </div>

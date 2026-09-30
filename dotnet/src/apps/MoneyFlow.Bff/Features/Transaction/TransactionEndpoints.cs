@@ -134,22 +134,30 @@ namespace MoneyFlow.Bff.Features.Transaction
                 var response = transactions.Select(t =>
                 {
                     var typeInfo = typeTransactions.FirstOrDefault(tt => tt.Id.ToString() == t.TypeTransactionId);
-                    var typeDto = new Models.TransactionTypeREsponse(typeInfo!.Id.ToString(), typeInfo.Name);
+                    var typeDto = new Models.TransactionTypeResponse(typeInfo!.Id.ToString(), typeInfo.Name);
+
+                    string transactionType = typeInfo.Name switch
+                    {
+                        "Расход" => "Expense",
+                        "Доход" => "Income", 
+                        "Перевод" => "Transfer",
+                        _ => "Transfer"
+                    };
 
                     // var items = t.Items.Select(i => new Models.TransactionItemDto(i.Id, i.Name, i.Price, i.Quantity)).ToList();
 
-                    Models.ExpenseDataResponse? expenseData = t.TransactionType == "Expense" 
+                    Models.ExpenseDataResponse? expenseData = transactionType == "Expense" 
                         ? new Models.ExpenseDataResponse(t.Id, MapAccount(t.AccountId), t.Amount) : null;
                         
-                    Models.IncomeDataResponse? incomeData = t.TransactionType == "Income" 
+                    Models.IncomeDataResponse? incomeData = transactionType == "Income" 
                         ? new Models.IncomeDataResponse(t.Id, MapAccount(t.AccountId), t.Amount) : null;
                         
-                    Models.TransferDataResponse? transferData = t.TransactionType == "Transfer" 
+                    Models.TransferDataResponse? transferData = transactionType == "Transfer" 
                         ? new Models.TransferDataResponse(t.Id, MapAccount(t.FromAccountId), MapAccount(t.ToAccountId), t.Amount) : null;
 
                     return new Models.TransactionResponse(
                         t.Id,
-                        t.TransactionType,
+                        transactionType,
                         typeDto,
                         t.CreateAt,
                         t.Comment,

@@ -5,7 +5,7 @@ namespace MoneyFlow.Bff.Features.Transaction.Models
     (
         string Id, 
         string TransactionType,
-        TransactionTypeREsponse TypeInfo, 
+        TransactionTypeResponse TypeInfo, 
         DateOnly CreateAt, 
         string? Comment,
         
@@ -26,7 +26,7 @@ namespace MoneyFlow.Bff.Features.Transaction.Models
 
     // --- СПРАВОЧНИКИ И СУЩНОСТИ ---
 
-    public sealed record TransactionTypeREsponse(string Id, string Name);
+    public sealed record TransactionTypeResponse(string Id, string Name);
 
     public sealed record TransactionItemResponse(string Id, string Name, decimal Price, int Quantity);
 
