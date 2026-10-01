@@ -18,5 +18,14 @@ namespace MoneyFlow.Ledger.Infrastructure.Persistence.Repositories.Transactions
 
             return [.. transactions];
         }
+        
+        public async Task<TransactionResponse> GetByIdAsync(Guid userId, Guid transactionId, CancellationToken ct)
+        {
+            string query = SqlLoader.Load<TransactionReadOnlyRepository>("GetByIdTransactionByUserId.sql");
+
+            var transactions = await _connection.QueryFirstAsync<TransactionResponse>(query, new { userId, transactionId });
+
+            return transactions;
+        }
     }
 }

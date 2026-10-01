@@ -9,6 +9,7 @@ using MoneyFlow.Ledger.Application.Features.Transactions.Commands.CreateExpense;
 using MoneyFlow.Ledger.Application.Features.Transactions.Commands.CreateIncome;
 using MoneyFlow.Ledger.Application.Features.Transactions.Commands.CreateTransfer;
 using MoneyFlow.Ledger.Application.Features.Transactions.Queries.All;
+using MoneyFlow.Ledger.Application.Features.Transactions.Queries.ById;
 
 namespace MoneyFlow.Ledger.Api.Controllers
 {
@@ -126,6 +127,25 @@ namespace MoneyFlow.Ledger.Api.Controllers
                 return extractResult.Value.ActionResult;
 
             var query = new GetAllTransactionQuery(extractResult.Value.UserId);
+
+            var result = await mediator.Send(query, ct);
+
+            return result.Match
+            (
+                onSuccess: () => Ok(result.Value),
+                onFailure: error => this.MapActionResult(error)
+            );
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(Guid id, CancellationToken ct = default)
+        {
+            Result<ExtractData> extractResult = this.CredentialsAccessData(User);
+
+            if (extractResult.IsFailure)
+                return extractResult.Value.ActionResult;
+
+            var query = new GetByIdTransactionQuery(extractResult.Value.UserId, id);
 
             var result = await mediator.Send(query, ct);
 
