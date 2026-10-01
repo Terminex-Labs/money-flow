@@ -7,5 +7,6 @@ namespace MoneyFlow.Ledger.Application.Abstractions.Repositories.Transactions
     {
         Task<List<TransactionResponse>> GetAllAsync(Guid userId, CancellationToken ct);
         Task<TransactionResponse> GetByIdAsync(Guid userId, Guid transactionId, CancellationToken ct);
+        Task<List<TransactionItemResponse>> GetAllTransactionAsync(Guid transactionId, CancellationToken ct);
     }
 }

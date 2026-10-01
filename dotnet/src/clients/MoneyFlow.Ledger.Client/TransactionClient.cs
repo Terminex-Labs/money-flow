@@ -28,5 +28,7 @@ namespace MoneyFlow.Ledger.Client
         public async Task<Result<TransactionResponse>> GetByIdAsync(Guid id, CancellationToken ctn = default)
             => await CatchResponseAsync<TransactionResponse>(async ct => await _http.GetAsync($"{_url}/{id}", ct), ctn);
 
+        public async Task<Result<List<TransactionItemResponse>>> GetAllItemsAsync(Guid id, CancellationToken ctn = default)
+            => await CatchResponseAsync<List<TransactionItemResponse>>(async ct => await _http.GetAsync($"{_url}/items/{id}", ct), ctn);
     }
 }

@@ -171,6 +171,28 @@ namespace MoneyFlow.Bff.Features.Transaction
 
                 return Results.Ok(response);
             }).RequireAuthorization();
+
+            app.MapGet("api/v1/transaction/items/{id}", async 
+                (
+                    [FromRoute] Guid id,
+                    [FromServices] ITransactionClient transactionClient,
+                    [FromServices] ILogger<Program> logger,
+                    CancellationToken ct = default
+                ) =>
+            {
+                var transactionResult = await transactionClient.GetByIdAsync(id, ct);
+                var itemsResult = await transactionClient.GetAllItemsAsync(Guid.Parse(transactionResult.Value.Id), ct);
+
+                return itemsResult.Match
+                (
+                    onSuccess: () => Results.Ok(itemsResult.Value),
+                    onFailure: errors =>
+                    {
+                        logger.LogError("Во время выполнения `TransactionEndpoints` в `api/v1/transaction/get/items`, пришел не удачный ответ от `ITransactionClient` в методе `GetAllItems`! Ошибка: {Errors}", itemsResult.StringMessage);
+                        return errors.MapToMinimalApiResult();
+                    }
+                );
+            }).RequireAuthorization();
         }
     }
 }

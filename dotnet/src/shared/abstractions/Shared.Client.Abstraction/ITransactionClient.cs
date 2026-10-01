@@ -11,5 +11,6 @@ namespace Shared.Client.Abstraction
         Task<Result<CreatedTransactionResponse>> CreateTransferAsync(CreateTransactionTransferRequest request, CancellationToken ctn = default);
         Task<Result<List<TransactionResponse>>> GetAllAsync(CancellationToken ctn = default);
         Task<Result<TransactionResponse>> GetByIdAsync(Guid transactionId, CancellationToken ctn = default);
+        Task<Result<List<TransactionItemResponse>>> GetAllItemsAsync(Guid id, CancellationToken ctn = default);
     }
 }

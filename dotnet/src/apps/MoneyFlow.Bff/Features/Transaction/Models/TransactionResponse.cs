@@ -28,8 +28,6 @@ namespace MoneyFlow.Bff.Features.Transaction.Models
 
     public sealed record TransactionTypeResponse(string Id, string Name);
 
-    public sealed record TransactionItemResponse(string Id, string Name, decimal Price, int Quantity);
-
     #region Account & References
     
     public sealed record AccountResponse
