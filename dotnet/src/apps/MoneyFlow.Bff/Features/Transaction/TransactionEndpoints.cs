@@ -165,7 +165,8 @@ namespace MoneyFlow.Bff.Features.Transaction
                         // items,
                         expenseData,
                         incomeData,
-                        transferData
+                        transferData,
+                        t.HasItems
                     );
                 }).ToList();
 

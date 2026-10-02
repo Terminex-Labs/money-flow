@@ -11,6 +11,7 @@ namespace Shared.Ledger.Contracts.Transactions.Response
         
         string? AccountId,
         string? FromAccountId,
-        string? ToAccountId
+        string? ToAccountId,
+        bool HasItems
     );
 }

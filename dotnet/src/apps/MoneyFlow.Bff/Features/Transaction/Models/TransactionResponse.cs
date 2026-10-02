@@ -13,7 +13,9 @@ namespace MoneyFlow.Bff.Features.Transaction.Models
 
         ExpenseDataResponse? Expense,
         IncomeDataResponse? Income,
-        TransferDataResponse? Transfer
+        TransferDataResponse? Transfer,
+
+        bool HasItems
     );
 
     // --- СПЕЦИФИКА ТИПОВ ---
