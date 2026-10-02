@@ -1,21 +1,25 @@
-import { Component, inject, signal } from "@angular/core";
-import { TransactionResponse, AccountDto } from "../../models/transaction.model";
+import { Component, HostListener, inject, signal } from "@angular/core";
+import { TransactionResponse, AccountDto, TransactionItemDto } from "../../models/transaction.model";
 import { TransactionService } from "../../services/transaction.service";
-import { CommonModule } from "@angular/common";
 
 @Component({
     selector: 'app-transaction-manage',
     templateUrl: 'transaction-manage.component.html',
     styleUrls: ['transaction-manage.component.scss'],
-    standalone: true,
-    imports: [CommonModule]
+    standalone: true
 })
-
 export class TransactionManageComponent {
     private readonly transactionService = inject(TransactionService);
     
     transactions = signal<TransactionResponse[]>([]);
     selectedTransaction = signal<TransactionResponse | null>(null);
+    
+    // Храним загруженные items для каждой транзакции
+    transactionItems = signal<Map<string, TransactionItemDto[]>>(new Map<string, TransactionItemDto[]>());
+    // ID раскрытой транзакции
+    expandedTransactionId = signal<string | null>(null);
+    // ID транзакции, которая сейчас загружается (для спиннера)
+    loadingTransactionId = signal<string | null>(null);
 
     constructor() {
         this.initialization();
@@ -25,17 +29,47 @@ export class TransactionManageComponent {
         this.transactions.set(await this.transactionService.getAll());
     }
 
+    // Переключение раскрытия/скрытия товаров
+    async toggleItems(transaction: TransactionResponse) {
+        const id = transaction.id;
+        
+        // Если уже раскрыта - закрываем
+        if (this.expandedTransactionId() === id) {
+            this.expandedTransactionId.set(null);
+            return;
+        }
+
+        // Если еще не загружены - запрашиваем с сервера
+        if (!this.transactionItems().has(id)) {
+            this.loadingTransactionId.set(id);
+            try {
+                const items = await this.transactionService.getAllItems(id);
+                const newMap = new Map(this.transactionItems());
+                newMap.set(id, items);
+                this.transactionItems.set(newMap);
+            } catch (error) {
+                console.error('Error loading items:', error);
+            } finally {
+                this.loadingTransactionId.set(null);
+            }
+        }
+
+        // Раскрываем
+        this.expandedTransactionId.set(id);
+    }
+
+    // Безопасное получение items из Map для шаблона
+    getItemsForTransaction(transactionId: string): TransactionItemDto[] {
+        return this.transactionItems().get(transactionId) || [];
+    }
+
     getAmount(transaction: TransactionResponse): number {
-        // Возвращаем сумму с правильным знаком
         switch (transaction.transactionType) {
             case 'Expense':
-                // Расход - отрицательное число
                 return -(transaction.expense?.amount ?? 0);
             case 'Income':
-                // Доход - положительное число
                 return transaction.income?.amount ?? 0;
             case 'Transfer':
-                // Перевод - отрицательное (списание со счета)
                 return -(transaction.transfer?.amount ?? 0);
             default:
                 return 0;
@@ -53,7 +87,6 @@ export class TransactionManageComponent {
                 account = transaction.income?.account ?? null;
                 break;
             case 'Transfer':
-                // Для перевода берем валюту счета откуда
                 account = transaction.transfer?.fromAccount ?? null;
                 break;
         }
@@ -62,7 +95,6 @@ export class TransactionManageComponent {
     }
 
     formatAmount(amount: number): string {
-        // Форматируем число с разделителями тысяч
         return Math.abs(amount).toLocaleString('ru-RU', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
@@ -76,17 +108,29 @@ export class TransactionManageComponent {
     }
 
     onCreateTransaction() {
-        // Логика создания
         console.log('Create transaction');
     }
 
-    onEditBtn(transaction: TransactionResponse) {
-        // Логика редактирования
+    onEditBtn() {
+        const transaction = this.selectedTransaction();
+        if (!transaction) return;
         console.log('Edit transaction:', transaction);
     }
 
     onDeleteBtn(transaction: TransactionResponse) {
-        // Логика удаления
         console.log('Delete transaction:', transaction);
+    }
+
+    onRowClick(transaction: TransactionResponse) {
+        this.selectedTransaction.set(transaction);
+    }
+
+    @HostListener('document:click', ['$event'])
+    onResetSelectedClick(event: MouseEvent) {
+        const target = event.target as HTMLElement;
+        if (target.closest('.datagrid__row'))
+            return;
+
+        this.selectedTransaction.set(null);
     }
 }

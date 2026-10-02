@@ -7,6 +7,7 @@
     <div class="datagrid">
         <!-- Заголовок таблицы -->
         <div class="datagrid__header">
+            <div class="datagrid__col datagrid__col--expand"></div>
             <div class="datagrid__col datagrid__col--date">DATE</div>
             <div class="datagrid__col datagrid__col--type">TYPE</div>
             <div class="datagrid__col datagrid__col--description">DESCRIPTION</div>
@@ -17,10 +18,32 @@
         <!-- Тело таблицы -->
         <div class="datagrid__body">
             @for (transaction of transactions(); track transaction.id) {
+                <!-- Основная строка -->
                 <div class="datagrid__row" 
-                     (click)="selectedTransaction.set(transaction)"
+                     (click)="onRowClick(transaction)"
                      [class.datagrid__row--selected]="selectedTransaction()?.id === transaction.id">
                     
+                    <!-- Стрелочка раскрытия -->
+                    <div class="datagrid__col datagrid__col--expand">
+                        @if (transaction.hasItems) {
+                            <button class="btn-expand" 
+                                    (click)="toggleItems(transaction); $event.stopPropagation()"
+                                    [class.btn-expand--expanded]="expandedTransactionId() === transaction.id"
+                                    [class.btn-expand--loading]="loadingTransactionId() === transaction.id"
+                                    title="Показать товары">
+                                @if (loadingTransactionId() === transaction.id) {
+                                    <svg class="loading-spinner" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                                    </svg>
+                                } @else {
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="6 9 12 15 18 9"/>
+                                    </svg>
+                                }
+                            </button>
+                        }
+                    </div>
+
                     <!-- Date -->
                     <div class="datagrid__col datagrid__col--date">
                         {{ transaction.createAt }}
@@ -61,7 +84,6 @@
                     <!-- Description -->
                     <div class="datagrid__col datagrid__col--description">
                         <div class="description__main">
-                            <!-- Для Transfer показываем счета -->
                             @if (transaction.transactionType === 'Transfer' && transaction.transfer) {
                                 <span class="description__text">
                                     @if (transaction.transfer.fromAccount && transaction.transfer.toAccount) {
@@ -71,7 +93,6 @@
                                     }
                                 </span>
                             }
-                            <!-- Для Expense показываем счет и категорию -->
                             @else if (transaction.transactionType === 'Expense') {
                                 <span class="description__text">
                                     @if (transaction.expense?.account) {
@@ -84,7 +105,6 @@
                                     }
                                 </span>
                             }
-                            <!-- Для Income показываем счет и категорию -->
                             @else if (transaction.transactionType === 'Income') {
                                 <span class="description__text">
                                     @if (transaction.income?.account) {
@@ -98,13 +118,11 @@
                                 </span>
                             }
                             
-                            <!-- Комментарий -->
                             @if (transaction.comment) {
                                 <span class="description__comment"> — {{ transaction.comment }}</span>
                             }
                         </div>
                         
-                        <!-- Товары (если есть) -->
                         @if (transaction.items && transaction.items.length > 0) {
                             <div class="description__items">
                                 {{ transaction.items.length }} {{ getItemsLabel(transaction.items.length) }}
@@ -126,7 +144,7 @@
                         <div class="main__topbar">
                             <div class="main__topbar__menu">
                                 <button class="btn btn--icon btn-action" 
-                                        (click)="onEditBtn(transaction); $event.stopPropagation()" 
+                                        (click)="onEditBtn(); $event.stopPropagation()" 
                                         title="Редактировать">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil preview-icon">
                                         <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>
@@ -148,6 +166,36 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Раскрывающаяся строка с товарами -->
+                @if (expandedTransactionId() === transaction.id) {
+                    <div class="datagrid__row datagrid__row--items">
+                        <div class="datagrid__col datagrid__col--items-container">
+                            <div class="items-table">
+                                <div class="items-table__header">
+                                    <div class="items-table__col items-table__col--name">Item</div>
+                                    <div class="items-table__metrics">
+                                        <div class="items-table__col items-table__col--qty">Qty</div>
+                                        <div class="items-table__col items-table__col--price">Price</div>
+                                        <div class="items-table__col items-table__col--total">Total</div>
+                                    </div>
+                                </div>
+                                <div class="items-table__body">
+                                    @for (item of getItemsForTransaction(transaction.id); track item.id) {
+                                        <div class="items-table__row">
+                                            <div class="items-table__col items-table__col--name">{{ item.name }}</div>
+                                            <div class="items-table__metrics">
+                                                <div class="items-table__col items-table__col--qty">{{ item.quantity }}</div>
+                                                <div class="items-table__col items-table__col--price">{{ formatAmount(item.price) }}</div>
+                                                <div class="items-table__col items-table__col--total">{{ formatAmount(item.price * item.quantity) }}</div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
             } @empty {
                 <div class="datagrid__empty">
                     <p>Нет доступных транзакций</p>

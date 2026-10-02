@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
-import { TransactionResponse } from "../models/transaction.model";
+import { TransactionItemDto, TransactionResponse } from "../models/transaction.model";
 import { firstValueFrom } from "rxjs";
 
 @Injectable({providedIn: 'root'})
@@ -11,5 +11,9 @@ export class TransactionService {
 
     async getAll() : Promise<TransactionResponse[]> {
         return await firstValueFrom(this.httpClient.get<TransactionResponse[]>(this.url));
+    }
+
+    async getAllItems(id: string) : Promise<TransactionItemDto[]> {
+        return await firstValueFrom(this.httpClient.get<TransactionItemDto[]>(`${this.url}/items/${id}`));
     }
 }

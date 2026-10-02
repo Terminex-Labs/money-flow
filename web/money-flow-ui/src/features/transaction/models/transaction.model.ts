@@ -8,6 +8,7 @@ export interface TransactionResponse {
     expense: ExpenseDataDto | null;
     income: IncomeDataDto | null;
     transfer: TransferDataDto | null;
+    hasItems: boolean
 }
 
 // Union type для типобезопасности (вместо обычной string)
@@ -39,6 +40,7 @@ export interface TransactionTypeDto {
 
 export interface TransactionItemDto {
     id: string;
+    transactionId: string,
     name: string;
     price: number;
     quantity: number;
