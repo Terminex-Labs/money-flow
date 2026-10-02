@@ -1,6 +1,8 @@
 import { Component, HostListener, inject, signal } from "@angular/core";
 import { TransactionResponse, AccountDto, TransactionItemDto } from "../../models/transaction.model";
 import { TransactionService } from "../../services/transaction.service";
+import { Router } from "@angular/router";
+import { TransactionIdStateService } from "../../services/transaction-id-state.service";
 
 @Component({
     selector: 'app-transaction-manage',
@@ -10,6 +12,8 @@ import { TransactionService } from "../../services/transaction.service";
 })
 export class TransactionManageComponent {
     private readonly transactionService = inject(TransactionService);
+    private readonly transactionIdStateService = inject(TransactionIdStateService);
+    private readonly router = inject(Router);
     
     transactions = signal<TransactionResponse[]>([]);
     selectedTransaction = signal<TransactionResponse | null>(null);
@@ -108,12 +112,16 @@ export class TransactionManageComponent {
     }
 
     onCreateTransaction() {
-        console.log('Create transaction');
+        this.transactionIdStateService.clear();
+        this.router.navigate(['/transaction/form/expense']);
     }
 
     onEditBtn() {
         const transaction = this.selectedTransaction();
-        if (!transaction) return;
+
+        if (!transaction) 
+            return;
+        
         console.log('Edit transaction:', transaction);
     }
 

@@ -1,2 +1,79 @@
 @use '../../../../../variables' as *;
 @use '../../../../../styles/input' as *;
+
+.main {
+    display: flex;
+    flex-direction: column;
+
+    &__title {
+        font-size: 35px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    &__form {
+        display: flex;
+        flex-direction: column;
+
+        .input {
+            margin-bottom: 10px;
+        }
+    
+        &__type-transaction {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 10px;
+
+            .btn__income {
+                align-items: center;
+                font-size: 20px;
+                width: 100%;
+                margin-left: 5px;
+                margin-right: 5px;
+            }
+
+            .btn__expense {
+                align-items: center;
+                font-size: 20px;
+                width: 100%;
+                margin-left: 5px;
+                margin-right: 5px;
+            }
+
+            .btn__transfer {
+                align-items: center;
+                font-size: 20px;
+                width: 100%;
+                margin-left: 5px;
+                margin-right: 5px;
+            }
+        }
+
+        &__account {
+            margin-bottom: 10px;
+        }
+    }
+
+    &__btn {
+        display:  flex;
+        flex-direction: row;
+        align-self: flex-end;
+        margin-top: 20px;
+
+        &__add {
+            background: #e8e8e8;
+            margin-left: 10px;
+            width: 100px;
+            font-weight: bold;
+        }
+
+        &__delete {
+            background: $bg-main;
+            margin-right: 10px;
+            width: 100px;
+            font-weight: bold;
+        }
+    }
+}

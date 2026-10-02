@@ -1,1 +1,45 @@
-<h1>Расход</h1>
+<div class="main">
+    <span class="main__title">{{ getTitle() }}</span>
+
+    <div class="main__form">
+        <div class="main__form__type-transaction">
+            <button class="btn btn__income">Приход</button>
+            <button class="btn btn__expense">Расход</button>
+            <button class="btn btn__transfer">Перевод</button>
+        </div>
+        <div class="main__form__account">
+            <span>Счёт</span>
+            <combobox class="account__accounts" 
+                [options]="accounts()"
+                placeholder="Выберите счет"
+                [value]="data().id">
+            </combobox>
+        </div>
+        <div class="main__form__balance">
+            <span>Баланс</span>
+            <input class="input" placeholder="Баланс">
+        </div>
+        <div class="main__form__amount-date">
+            <div class="amount-date__amount">
+                <span>Сумма</span>
+                <input class="input" placeholder="0">
+            </div>
+            <div class="amount-date__date">
+                <span>Сумма</span>
+                <input class="input" placeholder="29.09.26">
+            </div>
+        </div>
+        <div class="main__form__description">
+            <span>Описание</span>
+            <input class="input" placeholder="Какая-то пометка ...">
+        </div>
+    </div>
+
+    <div class="main__btn">
+        <button class="btn main__btn__delete" (click)="onCancellation()">Отмена</button>
+
+        <button class="btn btn--add main__btn__add">
+            {{ getButtonText() }}
+        </button>
+    </div>
+</div>
