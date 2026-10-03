@@ -1,3 +1,13 @@
+export interface TransactionView {
+    id: string;
+    transactionTypeId: string;
+    accountId: string;
+    createAt: string;
+    comment: string | null;
+    hasItems: boolean;
+    items: TransactionItemDto[];
+}
+
 export interface TransactionResponse {
     id: string;
     transactionType: TransactionType;
@@ -12,7 +22,7 @@ export interface TransactionResponse {
 }
 
 // Union type для типобезопасности (вместо обычной string)
-export type TransactionType = 'Expense' | 'Income' | 'Transfer';
+export type TransactionType = 'expense' | 'income' | 'transfer';
 
 export interface ExpenseDataDto {
     id: string;

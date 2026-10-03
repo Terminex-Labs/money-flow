@@ -1,7 +1,7 @@
 import { Component, inject, signal } from "@angular/core";
 import { AccountService } from "../../../../account/services/account.service";
 import { ComboBoxComponent, ComboBoxOption } from "../../../../../shared/ui/combobox/combobox.component";
-import { TransactionView } from "../../../models/transaction.model";
+import { TransactionType, TransactionView } from "../../../models/transaction.model";
 import { TransactionIdStateService } from "../../../services/transaction-id-state.service";
 import { Router } from "@angular/router";
 
@@ -20,6 +20,7 @@ export class TransactionExpenseFormComponent {
 
     isLoading = signal(false);
     accounts = signal<ComboBoxOption<string>[]>([]);
+    activeType = signal<TransactionType>('expense');
     
     data = signal<TransactionView>({    
         id: '',
@@ -48,6 +49,13 @@ export class TransactionExpenseFormComponent {
         this.transactionIdStateService.clear();
         this.router.navigate(['/transaction']);
     } 
+
+    onTypeChange(type: TransactionType) {
+        this.activeType.set(type);
+
+        // Навигация по роутам при смене типа
+        this.router.navigate([`/transaction/form/${type}`]);
+    }
 
     getButtonText() : string {
         if (this.isLoading())
