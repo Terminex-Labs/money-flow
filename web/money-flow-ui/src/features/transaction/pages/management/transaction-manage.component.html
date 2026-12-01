@@ -52,17 +52,17 @@
                     <!-- Type Badge -->
                     <div class="datagrid__col datagrid__col--type">
                         <span class="type-badge" 
-                              [class.type-badge--expense]="transaction.transactionType === 'expense'"
-                              [class.type-badge--income]="transaction.transactionType === 'income'"
-                              [class.type-badge--transfer]="transaction.transactionType === 'transfer'">
-                            @if (transaction.transactionType === 'expense') {
+                              [class.type-badge--expense]="transaction.transactionType === 'Expense'"
+                              [class.type-badge--income]="transaction.transactionType === 'Income'"
+                              [class.type-badge--transfer]="transaction.transactionType === 'Transfer'">
+                            @if (transaction.transactionType === 'Expense') {
                                 <svg class="type-badge__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="m7 17 5 5 5-5"/>
                                     <path d="m7 12 5 5 5-5"/>
                                     <path d="M12 22V7"/>
                                 </svg>
                                 Expense
-                            } @else if (transaction.transactionType === 'income') {
+                            } @else if (transaction.transactionType === 'Income') {
                                 <svg class="type-badge__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="m17 7-5-5-5 5"/>
                                     <path d="m17 12-5-5-5 5"/>
@@ -84,7 +84,7 @@
                     <!-- Description -->
                     <div class="datagrid__col datagrid__col--description">
                         <div class="description__main">
-                            @if (transaction.transactionType === 'transfer' && transaction.transfer) {
+                            @if (transaction.transactionType === 'Transfer' && transaction.transfer) {
                                 <span class="description__text">
                                     @if (transaction.transfer.fromAccount && transaction.transfer.toAccount) {
                                         {{ transaction.transfer.fromAccount.name }} → {{ transaction.transfer.toAccount.name }}
@@ -93,7 +93,7 @@
                                     }
                                 </span>
                             }
-                            @else if (transaction.transactionType === 'expense') {
+                            @else if (transaction.transactionType === 'Expense') {
                                 <span class="description__text">
                                     @if (transaction.expense?.account) {
                                         {{ transaction.expense?.account?.name }}
@@ -105,7 +105,7 @@
                                     }
                                 </span>
                             }
-                            @else if (transaction.transactionType === 'income') {
+                            @else if (transaction.transactionType === 'Income') {
                                 <span class="description__text">
                                     @if (transaction.income?.account) {
                                         {{ transaction.income?.account?.name }}
@@ -135,7 +135,7 @@
                         <span class="amount" 
                               [class.amount--negative]="getAmount(transaction) < 0"
                               [class.amount--positive]="getAmount(transaction) > 0">
-                            {{ formatAmount(getAmount(transaction)) }} {{ getCurrencySymbol(transaction) }}
+                            {{ getAmount(transaction) }} {{ getCurrencySymbol(transaction) }}
                         </span>
                     </div>
 
@@ -186,8 +186,8 @@
                                             <div class="items-table__col items-table__col--name">{{ item.name }}</div>
                                             <div class="items-table__metrics">
                                                 <div class="items-table__col items-table__col--qty">{{ item.quantity }}</div>
-                                                <div class="items-table__col items-table__col--price">{{ formatAmount(item.price) }}</div>
-                                                <div class="items-table__col items-table__col--total">{{ formatAmount(item.price * item.quantity) }}</div>
+                                                <div class="items-table__col items-table__col--price">{{ item.price }}</div>
+                                                <div class="items-table__col items-table__col--total">{{ item.total }}</div>
                                             </div>
                                         </div>
                                     }

@@ -1,0 +1,35 @@
+@use '../../../../../variables' as *;
+
+@mixin form-actions {
+    .main__btn {
+        display: flex;
+        flex-direction: row;
+        align-self: flex-end;
+        margin-top: 20px;
+
+        &__add {
+            background: #e8e8e8;
+            margin-left: 10px;
+            width: 100px;
+            font-weight: bold;
+        }
+
+        &__delete {
+            background: $bg-main;
+            margin-right: 10px;
+            width: 100px;
+            font-weight: bold;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    }
+
+    .main__error {
+        margin: 8px 0;
+        font-size: 14px;
+        color: $color-error;
+    }
+}

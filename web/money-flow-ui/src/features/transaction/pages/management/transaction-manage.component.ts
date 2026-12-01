@@ -69,11 +69,11 @@ export class TransactionManageComponent {
 
     getAmount(transaction: TransactionResponse): number {
         switch (transaction.transactionType) {
-            case 'expense':
+            case 'Expense':
                 return -(transaction.expense?.amount ?? 0);
-            case 'income':
+            case 'Income':
                 return transaction.income?.amount ?? 0;
-            case 'transfer':
+            case 'Transfer':
                 return -(transaction.transfer?.amount ?? 0);
             default:
                 return 0;
@@ -84,13 +84,13 @@ export class TransactionManageComponent {
         let account: AccountDto | null = null;
         
         switch (transaction.transactionType) {
-            case 'expense':
+            case 'Expense':
                 account = transaction.expense?.account ?? null;
                 break;
-            case 'income':
+            case 'Income':
                 account = transaction.income?.account ?? null;
                 break;
-            case 'transfer':
+            case 'Transfer':
                 account = transaction.transfer?.fromAccount ?? null;
                 break;
         }

@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using MoneyFlow.Ledger.Domain.Models;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using MoneyFlow.Ledger.Domain.ValueObjects.TransactionItems;
 using MoneyFlow.Ledger.Domain.ValueObjects.Transactions;
+using MoneyFlow.Ledger.Domain.ValueObjects.TransactionItems;
 
 namespace MoneyFlow.Ledger.Infrastructure.Persistence.Configurations
 {
@@ -26,13 +26,17 @@ namespace MoneyFlow.Ledger.Infrastructure.Persistence.Configurations
                 .HasColumnName("name")
                 .HasConversion(inDB => inDB.Value, outDB => TransactionItemName.Create(outDB));
 
+            builder.Property(x => x.Quantity)
+                .HasColumnName("quantity")
+                .HasConversion(inDB => inDB.Value, outDB => Quantity.Create(outDB));
+
             builder.Property(x => x.Price)
                 .HasColumnName("price")
                 .HasConversion(inDB => inDB.Value, outDB => Price.Create(outDB));
 
-            builder.Property(x => x.Quantity)
-                .HasColumnName("quantity")
-                .HasConversion(inDB => inDB.Value, outDB => Quantity.Create(outDB));
+            builder.Property(x => x.Total)
+                .HasColumnName("total")
+                .HasConversion(inDB => inDB.Value, outDB => Total.Create(outDB));
         }
     }
 }

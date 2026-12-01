@@ -26,7 +26,7 @@ namespace MoneyFlow.Ledger.Domain.Models
             Comment = comment;
         }
 
-        public void AddTransaction(TransactionItemName name, Price price, Quantity quantity)
-            => _transactionItems.Add(TransactionItem.Create(this.Id, name, price, quantity));
+        public void AddTransaction(TransactionItemName name, Quantity quantity, Price price, Total total)
+            => _transactionItems.Add(TransactionItem.Create(this.Id, name, quantity, price, total));
     }
 }

@@ -2,6 +2,8 @@ export interface TransactionView {
     id: string;
     transactionTypeId: string;
     accountId: string;
+    balance: string;
+    amount: string;
     createAt: string;
     comment: string | null;
     hasItems: boolean;
@@ -22,7 +24,7 @@ export interface TransactionResponse {
 }
 
 // Union type для типобезопасности (вместо обычной string)
-export type TransactionType = 'expense' | 'income' | 'transfer';
+export type TransactionType = 'Expense' | 'Income' | 'Transfer';
 
 export interface ExpenseDataDto {
     id: string;
@@ -50,11 +52,42 @@ export interface TransactionTypeDto {
 
 export interface TransactionItemDto {
     id: string;
-    transactionId: string,
+    transactionId: string;
     name: string;
-    price: number;
     quantity: number;
+    price: number;
+    total: number;
 }
+
+export interface CreateTransactionAccountRequest {
+    accountId: string;
+    amount: number;
+    createAt: string;
+    comment: string | null;
+    items: TransactionItemRequest[];
+}
+
+export type CreateTransactionExpenseRequest = CreateTransactionAccountRequest;
+export type CreateTransactionIncomeRequest = CreateTransactionAccountRequest;
+
+export interface CreateTransactionTransferRequest {
+    fromAccountId: string;
+    toAccountId: string;
+    amount: number;
+    createAt: string;
+    comment: string | null;
+}
+
+export interface CreatedTransactionResponse {
+    id: string;
+}
+
+export interface TransactionItemRequest {
+    name: string, 
+    quantity: number, 
+    price: number, 
+    total: number
+};
 
 // ==================== СПРАВОЧНИКИ (Account & References) ====================
 

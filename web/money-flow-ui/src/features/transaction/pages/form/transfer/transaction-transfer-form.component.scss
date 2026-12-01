@@ -1,2 +1,35 @@
 @use '../../../../../variables' as *;
 @use '../../../../../styles/input' as *;
+@use '../base/form-actions' as *;
+
+.main {
+    display: flex;
+    flex-direction: column;
+
+    &__form {
+        display: flex;
+        flex-direction: column;
+
+        .input {
+            margin-bottom: 10px;
+        }
+
+        &__accounts,
+        &__balances {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+
+            > div {
+                flex: 1 1 0;
+                min-width: 0;
+            }
+        }
+
+        &__accounts {
+            margin-bottom: 10px;
+        }
+    }
+}
+
+@include form-actions;

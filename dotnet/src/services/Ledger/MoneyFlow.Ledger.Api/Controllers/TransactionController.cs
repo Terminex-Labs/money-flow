@@ -39,8 +39,9 @@ namespace MoneyFlow.Ledger.Api.Controllers
                         item => new TransactionItemCommand
                         (
                             item.Name,
+                            item.Quantity,
                             item.Price,
-                            item.Quantity
+                            item.Total
                         )
                     )
                 ]
@@ -76,8 +77,9 @@ namespace MoneyFlow.Ledger.Api.Controllers
                         item => new TransactionItemCommand
                         (
                             item.Name,
+                            item.Quantity,
                             item.Price,
-                            item.Quantity
+                            item.Total
                         )
                     )
                 ]

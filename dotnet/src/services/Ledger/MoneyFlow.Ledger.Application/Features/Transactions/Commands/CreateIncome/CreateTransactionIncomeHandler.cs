@@ -38,7 +38,7 @@ namespace MoneyFlow.Ledger.Application.Features.Transactions.Commands.CreateInco
             );
 
             foreach (var item in request.Items)
-                transaction.AddTransaction(TransactionItemName.Create(item.Name), Price.Create(item.Price), Quantity.Create(item.Quantity));
+                transaction.AddTransaction(TransactionItemName.Create(item.Name), Quantity.Create(item.Quantity), Price.Create(item.Price), Total.Create(item.Total));
 
             await transactionRepository.AddAsync(transaction, cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken);
