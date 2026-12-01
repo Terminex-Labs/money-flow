@@ -10,13 +10,12 @@ namespace MoneyFlow.Bff.Features.Account
     {
         private static readonly string _url = "api/v1/account";
 
-        public static void MapCurrency(this IEndpointRouteBuilder app)
+        public static void MapAccount(this IEndpointRouteBuilder app)
         {
             app.MapPost(_url, async 
                 (
                     [FromBody] CreateAccountRequest request,
                     [FromServices] IAccountClient accountClient, 
-                    [FromServices] IJwtReader jwtReader, 
                     [FromServices] ILogger<Program> logger,
                     CancellationToken ct = default
                 ) =>
@@ -39,7 +38,6 @@ namespace MoneyFlow.Bff.Features.Account
                     [FromServices] IAccountClient accountClient, 
                     [FromServices] ICurrencyClient currencyClient,
                     [FromServices] ITypeAccountClient typeAccountClient,
-                    [FromServices] IJwtReader jwtReader, 
                     [FromServices] ILogger<Program> logger,
                     CancellationToken ct = default
                 ) =>
@@ -84,7 +82,6 @@ namespace MoneyFlow.Bff.Features.Account
                     [FromServices] IAccountClient accountClient, 
                     [FromServices] ICurrencyClient currencyClient,
                     [FromServices] ITypeAccountClient typeAccountClient,
-                    [FromServices] IJwtReader jwtReader, 
                     [FromServices] ILogger<Program> logger,
                     CancellationToken ct = default
                 ) =>
@@ -133,7 +130,6 @@ namespace MoneyFlow.Bff.Features.Account
                 (
                     [FromBody] UpdateAccountRequest request,
                     [FromServices] IAccountClient accountClient, 
-                    [FromServices] IJwtReader jwtReader, 
                     [FromServices] ILogger<Program> logger,
                     CancellationToken ct = default
                 ) =>
@@ -155,7 +151,6 @@ namespace MoneyFlow.Bff.Features.Account
                 (
                     [FromRoute] Guid id,
                     [FromServices] IAccountClient accountClient, 
-                    [FromServices] IJwtReader jwtReader, 
                     [FromServices] ILogger<Program> logger,
                     CancellationToken ct = default
                 ) =>
@@ -177,7 +172,6 @@ namespace MoneyFlow.Bff.Features.Account
                 (
                     [FromRoute] Guid id,
                     [FromServices] IAccountClient accountClient, 
-                    [FromServices] IJwtReader jwtReader, 
                     [FromServices] ILogger<Program> logger,
                     CancellationToken ct = default
                 ) =>
@@ -199,7 +193,6 @@ namespace MoneyFlow.Bff.Features.Account
                 (
                     [FromRoute] Guid id,
                     [FromServices] IAccountClient accountClient, 
-                    [FromServices] IJwtReader jwtReader, 
                     [FromServices] ILogger<Program> logger,
                     CancellationToken ct = default
                 ) =>

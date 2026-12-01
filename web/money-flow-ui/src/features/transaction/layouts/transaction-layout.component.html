@@ -1,0 +1,47 @@
+<div class="main">
+    <span class="main__title">{{ getTitle() }}</span>
+
+    <div class="main__form">
+        <!-- Тип транзакции -->
+        <div class="main__form__type-transaction">
+            <button
+                class="btn btn-type"
+                [class.btn-type--active]="activeType() === 'Income'"
+                (click)="onTypeChange('Income')">
+                <svg class="btn-type__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="7 13 12 18 17 13"></polyline>
+                    <line x1="12" y1="6" x2="12" y2="18"></line>
+                </svg>
+                <span>Приход</span>
+            </button>
+
+            <button
+                class="btn btn-type"
+                [class.btn-type--active]="activeType() === 'Expense'"
+                (click)="onTypeChange('Expense')">
+                <svg class="btn-type__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="7 11 12 6 17 11"></polyline>
+                    <line x1="12" y1="18" x2="12" y2="6"></line>
+                </svg>
+                <span>Расход</span>
+            </button>
+
+            <button
+                class="btn btn-type"
+                [class.btn-type--active]="activeType() === 'Transfer'"
+                (click)="onTypeChange('Transfer')">
+                <svg class="btn-type__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="17 1 21 5 17 9"></polyline>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                    <polyline points="7 23 3 19 7 15"></polyline>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+                <span>Перевод</span>
+            </button>
+        </div>
+
+        <div>
+            <router-outlet></router-outlet>
+        </div>
+    </div>
+</div>

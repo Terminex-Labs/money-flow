@@ -1,0 +1,127 @@
+<div class="main">
+    <div class="main__form">
+        <div class="main__form__account">
+            <span>Счёт</span>
+            <combobox class="account__accounts"
+                [options]="accounts()"
+                placeholder="Выберите счет"
+                [value]="accountId()"
+                (valueChange)="onAccountChange($event)">
+            </combobox>
+        </div>
+
+        <div class="main__form__amount-balance">
+            <div class="amount-balance__amount">
+                <span>Сумма</span>
+                <input
+                    class="input"
+                    placeholder="0"
+                    inputmode="decimal"
+                    [value]="hasItems() ? itemsTotal().toFixed(2) : amount()"
+                    [disabled]="hasItems()"
+                    (input)="onAmountInput($any($event.target))">
+            </div>
+            <div class="amount-balance__balance">
+                <span>Баланс после операции</span>
+                <input class="input" [value]="projectedBalance().toFixed(2)" disabled>
+            </div>
+        </div>
+
+        <div class="main__form__date">
+            <span>Дата</span>
+            <input class="input" type="date"
+                [value]="createAt()"
+                (input)="onDateInput($any($event.target).value)">
+        </div>
+
+        <div class="main__form__description">
+            <span>Описание</span>
+            <input class="input" placeholder="Какая-то пометка ..."
+                [value]="comment()"
+                (input)="onCommentInput($any($event.target).value)">
+        </div>
+
+        <!-- Items Section -->
+        <div class="main__items">
+            <div class="items__header">
+                <span class="items__title">Товары</span>
+                <button class="btn btn--add-item" (click)="addItem()">
+                    <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Добавить товар</span>
+                </button>
+            </div>
+
+            @if (!hasItems()) {
+                <div class="items__empty">
+                    <span>Нет товаров. Нажмите «Добавить товар», чтобы добавить позицию.</span>
+                </div>
+            } @else {
+                <div class="items__list">
+                    <div class="items__row items__row--header">
+                        <div class="items__col items__col--name">Название</div>
+                        <div class="items__col items__col--qty">Кол-во</div>
+                        <div class="items__col items__col--price">Цена</div>
+                        <div class="items__col items__col--total">Итого</div>
+                        <div class="items__col items__col--action"></div>
+                    </div>
+
+                    @for (item of items(); track item.id; let i = $index) {
+                        <div class="items__row">
+                            <div class="items__col items__col--name">
+                                <input class="input input--item" placeholder="Название товара"
+                                    [value]="item.name"
+                                    (input)="updateItem(i, 'name', $any($event.target).value)">
+                            </div>
+                            <div class="items__col items__col--qty">
+                                <input class="input input--item input--number" type="number" min="1" placeholder="1"
+                                    [value]="item.quantity"
+                                    (input)="updateItem(i, 'quantity', $any($event.target).value)">
+                            </div>
+                            <div class="items__col items__col--price">
+                                <input class="input input--item input--number" type="number" min="0" step="0.01" placeholder="0.00"
+                                    [value]="item.price"
+                                    (input)="updateItem(i, 'price', $any($event.target).value)">
+                            </div>
+                            <div class="items__col items__col--total">
+                                <span class="items__total-value">{{ calculateItemTotal(item).toFixed(2) }}</span>
+                            </div>
+                            <div class="items__col items__col--action">
+                                <button class="btn__delete-item" (click)="removeItem(i)">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="items__row items__row--total">
+                        <div class="items__col items__col--name"></div>
+                        <div class="items__col items__col--qty"></div>
+                        <div class="items__col items__col--price"></div>
+                        <div class="items__col items__col--total">
+                            <span class="items__total-label">Итого:</span>
+                            <span class="items__total-value items__total-value--grand">{{ itemsTotal().toFixed(2) }}</span>
+                        </div>
+                        <div class="items__col items__col--action"></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (errorMessage()) {
+        <div class="main__error">{{ errorMessage() }}</div>
+    }
+
+    <div class="main__btn">
+        <button class="btn main__btn__delete" (click)="onCancellation()" [disabled]="isLoading()">Отмена</button>
+        <button class="btn btn--add main__btn__add" (click)="onSubmit()" [disabled]="!canSubmit()">
+            {{ getButtonText() }}
+        </button>
+    </div>
+</div>

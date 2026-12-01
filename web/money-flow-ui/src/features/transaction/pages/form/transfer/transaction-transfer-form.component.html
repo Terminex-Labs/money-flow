@@ -1,0 +1,70 @@
+<div class="main">
+    <div class="main__form">
+        <div class="main__form__accounts">
+            <div class="accounts__from">
+                <span>Со счёта</span>
+                <combobox class="account__accounts"
+                    [options]="accounts()"
+                    placeholder="Выберите счет"
+                    [value]="fromAccountId()"
+                    (valueChange)="onFromAccountChange($event)">
+                </combobox>
+            </div>
+            <div class="accounts__to">
+                <span>На счёт</span>
+                <combobox class="account__accounts"
+                    [options]="toAccounts()"
+                    placeholder="Выберите счет"
+                    [value]="toAccountId()"
+                    (valueChange)="onToAccountChange($event)">
+                </combobox>
+            </div>
+        </div>
+
+        <div class="main__form__amount">
+            <span>Сумма</span>
+            <input
+                class="input"
+                placeholder="0"
+                inputmode="decimal"
+                [value]="amount()"
+                (input)="onAmountInput($any($event.target))">
+        </div>
+
+        <div class="main__form__balances">
+            <div class="balances__from">
+                <span>Баланс отправителя после операции</span>
+                <input class="input" [value]="projectedFromBalance().toFixed(2)" disabled>
+            </div>
+            <div class="balances__to">
+                <span>Баланс получателя после операции</span>
+                <input class="input" [value]="projectedToBalance().toFixed(2)" disabled>
+            </div>
+        </div>
+
+        <div class="main__form__date">
+            <span>Дата</span>
+            <input class="input" type="date"
+                [value]="createAt()"
+                (input)="onDateInput($any($event.target).value)">
+        </div>
+
+        <div class="main__form__description">
+            <span>Описание</span>
+            <input class="input" placeholder="Какая-то пометка ..."
+                [value]="comment()"
+                (input)="onCommentInput($any($event.target).value)">
+        </div>
+    </div>
+
+    @if (errorMessage()) {
+        <div class="main__error">{{ errorMessage() }}</div>
+    }
+
+    <div class="main__btn">
+        <button class="btn main__btn__delete" (click)="onCancellation()" [disabled]="isLoading()">Отмена</button>
+        <button class="btn btn--add main__btn__add" (click)="onSubmit()" [disabled]="!canSubmit()">
+            {{ getButtonText() }}
+        </button>
+    </div>
+</div>

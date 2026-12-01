@@ -20,7 +20,6 @@ namespace MoneyFlow.Ledger.Application.Features.Accounts.Commands.Update
             maybeAccount.Value.UpdateName(AccountName.Create(request.Name));
             maybeAccount.Value.UpdateTypeAccountId(TypeAccountId.Create(request.TypeAccountId));
             maybeAccount.Value.UpdateCurrencyId(CurrencyId.Create(request.CurrencyId));
-            maybeAccount.Value.UpdateBalance(Money.Create(request.Balance));
             maybeAccount.Value.UpdateIsActive(request.IsActive);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
