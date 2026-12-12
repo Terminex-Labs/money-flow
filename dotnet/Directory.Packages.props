@@ -12,6 +12,7 @@
         <!-- <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="11.0.1" /> -->
         <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
         <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
+        <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
 
         <!-- Asp Net && Backend -->
         <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
